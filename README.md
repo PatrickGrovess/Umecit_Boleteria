@@ -1,95 +1,109 @@
 # UMECIT Experience
 
-MVP de demostración para eventos, reservas de entradas QR y solicitudes de merchandising universitario. El producto usa una identidad provisional y no representa una plataforma oficial aprobada por UMECIT.
+MVP académico para explorar eventos universitarios, reservar entradas digitales con código QR y solicitar merchandising. Incluye acceso de estudiantes y administración, panel básico de métricas y base de datos MySQL. No procesa pagos en línea: los pagos y entregas se coordinan manualmente.
+
+[![Instalar Docker Desktop](https://img.shields.io/badge/Instalar-Docker_Desktop-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/desktop/setup/install/windows-install/)
+
+> Proyecto demostrativo e independiente. No representa una plataforma oficial aprobada por UMECIT.
 
 ## Requisitos
 
-- Docker Desktop con motor Linux activo y Docker Compose.
-- Node.js 22 y PHP 8.3 solo si quieres ejecutar herramientas directamente en el host.
-- En Windows, PowerShell 7 recomendado.
+- Docker Desktop con el motor de contenedores Linux iniciado.
+- Git para clonar el repositorio.
+- En Windows, Docker Desktop con WSL 2 es la opción recomendada.
 
-## Inicio local
+## Inicio rápido en Windows
 
-La primera vez, genera las variables locales y claves aleatorias:
+### 1. Instala e inicia Docker Desktop
+
+Usa el botón de instalación de arriba y sigue la [guía oficial para Windows](https://docs.docker.com/desktop/setup/install/windows-install/). Abre Docker Desktop y espera a que indique que el motor está en ejecución.
+
+### 2. Clona el proyecto en una ruta ASCII
+
+En Windows, usa una carpeta sin tildes ni `ñ` —por ejemplo `C:\umecit-boleteria`— para evitar incompatibilidades de BuildKit con rutas locales acentuadas.
 
 ```powershell
-./scripts/init.ps1
+Set-Location C:\
+git clone --branch main https://github.com/PatrickGrovess/Umecit_Boleteria.git Umecit_Boleteria
+Set-Location C:\Umecit_Boleteria
 ```
 
-Después, desde la raíz del proyecto:
+### 3. Genera la configuración local
 
-```bash
-docker compose up --build
+```powershell
+.\scripts\init.ps1
 ```
 
-El frontend con Vite queda en `http://localhost:5173`; el backend y el health check están en `http://localhost:8080` y `http://localhost:8080/up`. MySQL solo escucha en `127.0.0.1:3307`. Para detener los servicios usa `Ctrl+C`; para iniciarlos en segundo plano agrega `-d`.
+El script crea claves aleatorias y genera las variables de la base de datos y del administrador local. Las guarda en `.env` y `backend/.env`; esos archivos están excluidos de Git. Si PowerShell bloquea la ejecución del script, habilítala solo en la sesión actual:
 
-Las variables y contraseñas locales se guardan en `.env` y `backend/.env`, ambos ignorados por Git. El administrador inicial se crea desde `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env` raíz. No hay contraseñas predeterminadas. En el seed local, el usuario puede ver sus credenciales en ese archivo.
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\scripts\init.ps1
+```
 
-## Flujos disponibles
+### 4. Construye e inicia el MVP
 
-- Registro e inicio de sesión con Sanctum SPA, cookies de sesión HttpOnly y CSRF.
-- Catálogo de eventos con filtros por categoría, búsqueda y detalle.
-- Tipos de entrada con aforo global y por categoría; reservas múltiples en una transacción.
-- QR individual con secreto aleatorio, hash SHA-256 y valor cifrado para consulta del propietario.
-- QR visible solo para entradas gratuitas o con pago manual confirmado; validación administrativa de un solo uso.
-- Boleto PDF privado por propietario y opción de compartir información pública del evento por WhatsApp.
-- Catálogo de productos con variantes y stock por SKU.
-- Carrito mixto temporal en React; una operación crea las reservas y solicitudes sin procesar pagos.
-- Confirmación administrativa de inventario, registro manual de pago y retiro.
-- Panel con ocupación, reservas, ingresos registrados, productos consultados y solicitudes pendientes.
-
-No se procesan tarjetas, Yappy, descuentos automáticos, comisiones ni paquetes. La sección de paquetes es informativa y no contratable. Las solicitudes de productos no descuentan stock hasta ser confirmadas; esa confirmación vuelve a comprobar el inventario bajo bloqueo transaccional.
-
-## API principal
-
-La API está versionada bajo `/api/v1`:
-
-- `GET /events`, `GET /events/{slug}`, `GET /events/{id}/ticket-types`
-- `POST /events/{id}/reservations`, `GET /tickets`, `GET /tickets/{uuid}`, `GET /tickets/{uuid}/download`
-- `POST /checkout/reservations`, `GET /orders`, `GET /products`, `GET /products/{slug}`
-- `/admin/events`, `/admin/ticket-types`, `/admin/products`, `/admin/orders`, `/admin/users`, `/admin/tickets/check-in`, `/admin/dashboard`
-- Las rutas de sesión son `GET /sanctum/csrf-cookie`, `POST /register`, `POST /login` y `POST /logout`.
-
-Las solicitudes administrativas se protegen en el backend con Sanctum y rol activo. Los secretos QR se devuelven solo al usuario propietario y no se escriben en logs.
-
-## Datos de demostración
-
-El seeder crea eventos deportivos, académicos y culturales a partir del 14 de noviembre de 2026 y seis productos de ejemplo con variantes. Los precios e inventarios son datos demostrativos, no una oferta comercial oficial. El seeder es idempotente y se ejecuta al iniciar Laravel cuando `APP_ENV=local`.
-
-## Comprobaciones
-
-Con los contenedores activos:
-
-```bash
-docker compose config
+```powershell
+docker compose up -d --build
 docker compose ps
-docker compose exec laravel php artisan migrate:status
-docker compose exec laravel php artisan route:list
-docker compose exec laravel php artisan test
-docker compose exec node npm run build
 ```
 
-Sin Docker, en `backend/` se puede ejecutar `php artisan test` (PHP debe tener `pdo_sqlite`) y, en `frontend/`, `npm run build`.
+La primera ejecución descarga las imágenes, instala dependencias, prepara MySQL, ejecuta las migraciones y carga datos de demostración. Puede tardar varios minutos. Cuando los servicios estén activos, abre:
+
+- **Aplicación:** [http://localhost:5173](http://localhost:5173)
+- **Estado de Laravel:** [http://localhost:8080/up](http://localhost:8080/up)
+- **Salud de la API:** [http://localhost:8080/api/v1/health](http://localhost:8080/api/v1/health)
+
+Para acceder como administrador, consulta `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el `.env` local generado. No compartas ese archivo ni publiques sus valores. Los estudiantes pueden crear una cuenta desde la pantalla de registro.
+
+Para ver los registros:
+
+```powershell
+docker compose logs -f laravel
+```
+
+Para detener los servicios sin borrar la base de datos:
+
+```powershell
+docker compose down
+```
+
+Los datos de MySQL quedan en un volumen de Docker. No agregues `-v` al comando `down` salvo que quieras eliminar también esos datos.
+
+## Funcionalidades
+
+- Registro e inicio de sesión con Laravel Sanctum, cookies de sesión y protección CSRF.
+- Roles de estudiante y administrador.
+- Catálogo de eventos y partidos, tipos de entrada y reservas con QR.
+- Catálogo de productos, variantes, inventario y solicitudes de compra sin pasarela de pago.
+- Validación de entradas y gestión de pedidos desde el panel administrativo.
+- Indicadores de participación, ocupación y productos consultados.
+
+## Tecnologías
+
+| Capa | Tecnologías |
+|---|---|
+| Frontend | React, TypeScript, Vite y Tailwind CSS |
+| Backend | Laravel 13, PHP 8.3, API REST y Sanctum |
+| Datos | MySQL 8.4 |
+| Servidor y desarrollo | Nginx, PHP-FPM, Node.js 22 y Docker Compose |
 
 ## Estructura
 
 ```text
-backend/       Laravel 13, API, servicios, repositorios, migraciones y seeders
-frontend/      React + TypeScript + Vite + Tailwind CSS 4
-docker/        PHP-FPM, Node y Nginx para desarrollo
-pantalla/      Referencias visuales originales
-recursos_67/   Logos de equipos provistos para la maqueta
+backend/       API Laravel, servicios, repositorios, modelos, migraciones y seeders
+frontend/      Aplicación React y recursos visuales
+docker/        Configuración de Nginx, PHP-FPM y Node.js
+scripts/       Inicialización local de variables y credenciales
+pantalla/      Referencias visuales del MVP
+recursos_67/   Recursos gráficos de equipos
 ```
 
-## Problemas frecuentes
+## Ramas
 
-- **MySQL no inicia:** verifica que Docker Desktop esté ejecutando el motor Linux y que el puerto local 3307 esté libre.
-- **El administrador no puede entrar:** revisa `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `.env`; el seeder no usa credenciales fijas.
-- **No llega el login o CSRF:** abre el sitio en `http://localhost:5173`, no alternes entre `localhost` y `127.0.0.1`, y comprueba que Nginx y Laravel estén activos.
-- **La cámara no abre:** habilita permisos de cámara o utiliza la entrada manual del payload QR.
-- **Se agotó una categoría:** el servidor vuelve a comprobar el aforo en el momento de reservar; actualiza la página para ver la disponibilidad vigente.
+- `main`: entrega estable del MVP y guía para ejecutarlo.
+- `develop`: rama de integración con el sistema completo.
 
-## Alcance y preparación para producción
+## Aviso académico
 
-Esta configuración Docker es de desarrollo local. Antes de un piloto real se deben revisar dominios y cookies Secure, TLS, almacenamiento y respaldo MySQL, monitoreo, políticas de privacidad, retención de datos, procedimientos de cancelación/reembolso, proceso de cobro manual, seguridad de operación QR y aceptación institucional. No se simulan descuentos ni pagos y no se integra un proveedor externo.
+Los eventos, precios, inventario y cuentas son datos de demostración. El MVP no procesa tarjetas, Yappy ni otros pagos digitales.
