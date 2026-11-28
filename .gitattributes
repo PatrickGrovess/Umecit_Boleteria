@@ -1,0 +1,2 @@
+# Keep POSIX shell scripts executable in Linux containers and on Unix hosts.
+*.sh text eol=lf
