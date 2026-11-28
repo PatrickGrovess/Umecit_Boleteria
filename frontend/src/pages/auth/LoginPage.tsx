@@ -1,0 +1,12 @@
+import {useForm} from 'react-hook-form'
+import {z} from 'zod'
+import {zodResolver} from '@hookform/resolvers/zod'
+import {Link,useLocation,useNavigate} from 'react-router-dom'
+import {useAuth} from '../../contexts/AuthContext'
+import {Button} from '../../components/common/Button'
+import {ErrorBox} from '../../components/common/States'
+import {errorMessage} from '../../utils/format'
+import {useState} from 'react'
+const schema=z.object({email:z.email('Ingresa un correo válido'),password:z.string().min(1,'Ingresa tu contraseña')})
+type Values=z.infer<typeof schema>
+export function LoginPage(){const {login}=useAuth();const nav=useNavigate();const location=useLocation();const [error,setError]=useState('');const {register,handleSubmit,formState:{errors,isSubmitting}}=useForm<Values>({resolver:zodResolver(schema)});const submit=handleSubmit(async values=>{setError('');try{const user=await login(values.email,values.password);const from=(location.state as {from?:string}|null)?.from;nav(from|| (user.role==='admin'?'/admin':'/account'),{replace:true})}catch(e){setError(errorMessage(e))}});return <div className="mx-auto grid min-h-[65vh] max-w-5xl items-center gap-8 px-4 py-12 md:grid-cols-2"><div className="bg-navy p-8 text-white"><p className="eyebrow text-cyan">Bienvenido</p><h1 className="mt-2 font-display text-5xl uppercase">VIVE UMECIT</h1><p className="mt-3 max-w-sm text-sm leading-6 text-blue-100">Consulta tus reservas, entradas digitales y solicitudes universitarias desde una sola cuenta.</p></div><form onSubmit={submit} className="border border-slate-200 bg-white p-7"><h2 className="font-display text-3xl uppercase text-navy">Ingresar</h2><label className="mt-5 block text-xs font-bold text-navy">Correo<input type="email" autoComplete="email" {...register('email')} className="form-input mt-1"/>{errors.email&&<small className="text-rose-600">{errors.email.message}</small>}</label><label className="mt-4 block text-xs font-bold text-navy">Contraseña<input type="password" autoComplete="current-password" {...register('password')} className="form-input mt-1"/>{errors.password&&<small className="text-rose-600">{errors.password.message}</small>}</label>{error&&<div className="mt-4"><ErrorBox message={error}/></div>}<Button className="mt-6 w-full" disabled={isSubmitting}>{isSubmitting?'Ingresando…':'Ingresar a mi cuenta'}</Button><p className="mt-4 text-center text-xs text-slate-500">¿Aún no tienes cuenta? <Link to="/register" className="font-bold text-navy underline">Crear cuenta</Link></p></form></div>}

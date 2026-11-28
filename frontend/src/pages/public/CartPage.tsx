@@ -1,0 +1,10 @@
+import {useMutation,useQueryClient} from '@tanstack/react-query'
+import {useNavigate} from 'react-router-dom'
+import {ShoppingBag} from 'lucide-react'
+import {ShoppingCart} from '../../components/Shop/ShoppingCart'
+import {useCart} from '../../contexts/CartContext'
+import {useAuth} from '../../contexts/AuthContext'
+import {ticketsApi} from '../../api/tickets.api'
+import {errorMessage} from '../../utils/format'
+import {ErrorBox} from '../../components/common/States'
+export function CartPage(){const cart=useCart();const {user}=useAuth();const navigate=useNavigate();const qc=useQueryClient();const checkout=useMutation({mutationFn:()=>ticketsApi.checkout(cart.lines.filter(l=>l.kind==='ticket').map(l=>({ticket_type_id:l.ticket_type_id,quantity:l.quantity})),cart.lines.filter(l=>l.kind==='product').map(l=>({variant_id:l.variant_id,quantity:l.quantity}))),onSuccess:async result=>{cart.clear();await qc.invalidateQueries();navigate(result.order.tickets?.length?`/orders/${result.order.id}/confirmation`:'/account/orders',{state:{createdOrder:result.order}})}});return <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8"><p className="eyebrow">Entradas y tienda</p><h1 className="section-title">TU CARRITO</h1><p className="mb-6 max-w-3xl text-sm text-slate-500">Registra una reserva de entradas, una solicitud de merchandising o ambas en una operación. El pago siempre se coordina manualmente.</p>{checkout.isError&&<div className="mb-5"><ErrorBox message={errorMessage(checkout.error)}/></div>}<ShoppingCart lines={cart.lines} subtotal={cart.subtotal} setQuantity={cart.setQuantity} remove={cart.remove} busy={checkout.isPending} onCheckout={()=>user?checkout.mutate():navigate('/login',{state:{from:'/cart'}})}/>{!user&&cart.lines.length>0&&<p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-slate-500"><ShoppingBag size={14}/> Inicia sesión para registrar esta solicitud.</p>}</div>}

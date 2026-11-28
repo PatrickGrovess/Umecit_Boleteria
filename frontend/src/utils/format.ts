@@ -1,0 +1,3 @@
+export const money=(amount:number|string)=>`B/. ${Number(amount).toFixed(2)}`
+export const eventDate=(value:string,options:Intl.DateTimeFormatOptions={weekday:'long',day:'2-digit',month:'long',hour:'numeric',minute:'2-digit'})=>new Intl.DateTimeFormat('es-PA',{timeZone:'America/Panama',...options}).format(new Date(value))
+export function errorMessage(error:unknown){if(typeof error==='object'&&error&&'response'in error){const r=(error as {response?:{data?:{message?:string;errors?:Record<string,string[]>}}}).response?.data;return r?.message||Object.values(r?.errors||{})[0]?.[0]||'No se pudo completar la operación.'}return 'No se pudo completar la operación.'}

@@ -1,0 +1,4 @@
+import { LoaderCircle } from 'lucide-react'
+export function Loading({label='Cargando'}:{label?:string}){return <div className="flex items-center justify-center gap-3 py-16 text-slate-500"><LoaderCircle className="animate-spin" size={22}/><span>{label}…</span></div>}
+export function ErrorBox({message}:{message:string}){return <div role="alert" className="border-l-4 border-rose-500 bg-rose-50 px-4 py-3 text-sm text-rose-900">{message}</div>}
+export function EmptyState({title,description,children}:{title:string;description:string;children?:React.ReactNode}){return <div className="rounded-sm border border-dashed border-slate-300 bg-white px-6 py-12 text-center"><h3 className="font-display text-2xl text-navy">{title}</h3><p className="mt-2 text-sm text-slate-500">{description}</p>{children&&<div className="mt-4">{children}</div>}</div>}

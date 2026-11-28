@@ -1,0 +1,3 @@
+import type {ButtonHTMLAttributes} from 'react'
+type Props=ButtonHTMLAttributes<HTMLButtonElement>&{variant?:'primary'|'outline'|'ghost';size?:'sm'|'md'|'lg'}
+export function Button({variant='primary',size='md',className='',...props}:Props){const base='inline-flex items-center justify-center gap-2 rounded-sm font-bold tracking-wide transition disabled:cursor-not-allowed disabled:opacity-50';const styles={primary:'bg-navy text-white hover:bg-cyan hover:text-navy',outline:'border border-navy text-navy hover:bg-navy hover:text-white',ghost:'text-navy hover:bg-slate-100'};const sizes={sm:'px-3 py-2 text-xs',md:'px-5 py-3 text-sm',lg:'px-6 py-4 text-sm'};return <button className={`${base} ${styles[variant]} ${sizes[size]} ${className}`} {...props}/>}

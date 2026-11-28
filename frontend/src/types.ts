@@ -1,0 +1,10 @@
+export type User = { id: number; name: string; email: string; role: 'admin' | 'student'; is_active: boolean }
+export type TicketType = { id: number; name: string; description?: string | null; price: string; capacity: number; available: number; is_active?: boolean }
+export type Event = { id: number; title: string; slug: string; description?: string | null; category: 'sports'|'academic'|'cultural'|'other'; location: string; starts_at: string; ends_at: string; capacity: number; available_capacity: number; status: string; image_url?: string | null; ticket_types: TicketType[] }
+export type Variant = { id: number; sku: string; option_name: string; option_value: string; price: string; stock_quantity: number; is_active?: boolean }
+export type Product = { id: number; name: string; slug: string; sku: string; description?: string | null; category: 'clothing'|'accessory'|'other'; price: string; stock_quantity: number; image_url?: string | null; is_active: boolean; views_count: number; variants: Variant[] }
+export type Ticket = { uuid: string; booking_group: string; status: 'reserved'|'checked_in'|'cancelled'; payment_status: 'not_required'|'pending_manual'|'paid_manual'; qr_payload: string | null; reserved_at: string; checked_in_at?: string | null; event: Pick<Event,'title'|'slug'|'starts_at'|'location'>; ticket_type: Pick<TicketType,'name'|'price'> }
+export type OrderItem = { type: 'product'|'ticket'; name: string; variant?: string | null; unit_price: string; quantity: number; total: string }
+export type Order = { id: number; order_number: string; status: string; payment_status: string; items: OrderItem[]; tickets?: Ticket[]; created_at: string; confirmed_at?: string | null; delivered_at?: string | null }
+export type ApiEnvelope<T> = { success: boolean; message: string; data: T }
+export type Paginated<T> = { items: T[]; pagination: { page: number; pages: number; total: number } }

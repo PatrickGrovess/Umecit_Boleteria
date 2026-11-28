@@ -1,0 +1,7 @@
+import type {CartLine} from '../../contexts/CartContext'
+import {CartItem} from './CartItem'
+import {CartSummary} from './CartSummary'
+import {EmptyState} from '../common/States'
+import {Link} from 'react-router-dom'
+import {Button} from '../common/Button'
+export function ShoppingCart({lines,subtotal,setQuantity,remove,onCheckout,busy}:{lines:CartLine[];subtotal:number;setQuantity:(key:string,v:number)=>void;remove:(key:string)=>void;onCheckout:()=>void;busy:boolean}){if(!lines.length)return <div className="space-y-5"><EmptyState title="Tu carrito está vacío" description="Explora eventos y productos para agregar una solicitud."/><div className="flex justify-center gap-3"><Link to="/events"><Button>Ver eventos</Button></Link><Link to="/shop"><Button variant="outline">Visitar tienda</Button></Link></div></div>;return <div className="grid items-start gap-8 lg:grid-cols-[1.5fr_.75fr]"><section className="border border-slate-200 bg-white px-5"><div className="border-b border-slate-200 py-4"><h1 className="font-display text-3xl uppercase text-navy">Tu carrito</h1><p className="text-sm text-slate-500">Entradas y mercancía en una sola solicitud.</p></div>{lines.map(line=><CartItem key={line.key} line={line} onQuantity={v=>setQuantity(line.key,v)} onRemove={()=>remove(line.key)}/>)}</section><CartSummary subtotal={subtotal} disabled={!lines.length} onCheckout={onCheckout} busy={busy}/></div>}

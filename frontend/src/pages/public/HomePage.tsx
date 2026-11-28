@@ -1,0 +1,13 @@
+import {useQuery} from '@tanstack/react-query'
+import {eventsApi} from '../../api/events.api'
+import {productsApi} from '../../api/products.api'
+import {Loading,ErrorBox,EmptyState} from '../../components/common/States'
+import {FeaturedMatch} from '../../components/Home/FeaturedMatch'
+import {UpcomingMatches} from '../../components/Home/UpcomingMatches'
+import {PackagesPreview} from '../../components/Home/PackagesPreview'
+import {UniversityBenefits} from '../../components/Home/UniversityBenefits'
+import {FAQSection} from '../../components/Home/FAQSection'
+import {ProductCard} from '../../components/Shop/ProductCard'
+import {Link} from 'react-router-dom'
+import {ArrowRight} from 'lucide-react'
+export function HomePage(){const events=useQuery({queryKey:['events'],queryFn:()=>eventsApi.list()});const products=useQuery({queryKey:['products'],queryFn:()=>productsApi.list()});if(events.isLoading)return <Loading label="Cargando experiencias"/>;if(events.isError)return <div className="mx-auto max-w-7xl px-4 py-8"><ErrorBox message="No se pudieron cargar los eventos. Verifica que la API esté disponible."/></div>;const upcoming=events.data?.items||[];const featured=upcoming.find(e=>e.category==='sports')||upcoming[0];return <><FeaturedMatch event={featured}/><UpcomingMatches events={upcoming}/><PackagesPreview/><UniversityBenefits/><section className="px-4 py-14 sm:px-8"><div className="mx-auto max-w-7xl"><div className="mb-7 flex items-end justify-between"><div><p className="eyebrow">Identidad universitaria</p><h2 className="section-title">TIENDA UMECIT</h2><p className="mt-1 text-sm text-slate-500">Productos sujetos a confirmación de inventario por administración.</p></div><Link to="/shop" className="flex items-center gap-2 text-xs font-black uppercase text-navy">Ver tienda <ArrowRight size={15}/></Link></div>{products.isLoading?<Loading label="Cargando productos"/>:products.isError?<ErrorBox message="No se pudieron cargar los productos."/>:(products.data?.items.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{products.data.items.slice(0,4).map(p=><ProductCard key={p.id} product={p}/>)}</div>:<EmptyState title="Catálogo en preparación" description="Los productos aparecerán aquí cuando se publiquen."/>)}</div></section><FAQSection/></>}

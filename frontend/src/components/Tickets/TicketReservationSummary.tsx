@@ -1,0 +1,7 @@
+import {ShoppingBag} from 'lucide-react'
+import type {Event,TicketType} from '../../types'
+import {money} from '../../utils/format'
+import {Button} from '../common/Button'
+import {TicketPriceBreakdown} from './TicketPriceBreakdown'
+import {TicketQuantitySelector} from './TicketQuantitySelector'
+export function TicketReservationSummary({event,type,quantity,setQuantity,onAdd}:{event:Event;type?:TicketType;quantity:number;setQuantity:(v:number)=>void;onAdd:()=>void}){const max=Math.min(10,type?.available||0,event.available_capacity);return <aside className="sticky top-28 border-2 border-navy bg-white p-5 shadow-lg"><p className="eyebrow">Paso 2 · Tu reserva</p><h2 className="mt-1 font-display text-3xl uppercase text-navy">RESUMEN</h2>{type?<><div className="mt-4 border-l-4 border-cyan bg-cyan/10 p-3"><strong className="block text-navy">{type.name}</strong><span className="text-sm text-slate-500">{money(type.price)} por entrada</span></div><div className="mt-5 flex items-center justify-between"><strong className="text-sm">Cantidad</strong><TicketQuantitySelector value={quantity} max={max} onChange={setQuantity}/></div><TicketPriceBreakdown price={Number(type.price)} quantity={quantity}/><Button className="mt-4 w-full" disabled={!max} onClick={onAdd}><ShoppingBag size={16}/> Añadir al carrito</Button><p className="mt-3 text-[11px] leading-5 text-slate-500">La reserva se crea al confirmar el carrito. No se cobra en línea.</p></>:<p className="mt-4 text-sm text-slate-500">Elige una categoría para ver el resumen.</p>}</aside>}
